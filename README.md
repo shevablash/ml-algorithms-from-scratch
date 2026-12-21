@@ -33,8 +33,6 @@ ml-algorithms-from-scratch/
 └── .gitignore
 ```
 
-The `src/`, `tests/`, and `notebooks/` directories are prepared for the corresponding implementation files and notebooks.
-
 ## Documentation
 
 The mathematical background, key equations, algorithm workflows, and implementation-specific decisions are described in [Algorithm Notes](docs/algorithm_notes.md).
@@ -78,9 +76,18 @@ pip install -r requirements.txt
 
 ### 4. Run the tests
 
-Run from the repository root:
+Run from the repository root. Since the implementation modules are located in `src/`, add that directory to Python's module search path:
+
+**Linux / macOS:**
 
 ```bash
+PYTHONPATH=src python -m pytest
+```
+
+**Windows (PowerShell):**
+
+```powershell
+$env:PYTHONPATH = "src"
 python -m pytest
 ```
 
