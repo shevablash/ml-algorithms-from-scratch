@@ -1,72 +1,72 @@
-# Mathematical Notes
+# Заметки об алгоритмах
 
-This document summarizes the mathematical ideas behind the algorithms implemented in this repository. It focuses on the core mechanics and on the design choices made in this project, rather than attempting to provide a complete textbook treatment.
+В этом документе собраны математические идеи, лежащие в основе алгоритмов проекта. Основной акцент сделан на ключевых механизмах и решениях, принятых в конкретных реализациях, а не на полном изложении теории.
 
-The notation is kept consistent where possible:
+Обозначения по возможности едины для всех разделов:
 
-- \(X \in \mathbb{R}^{n \times d}\) is a feature matrix with \(n\) samples and \(d\) features.
-- \(x_i \in \mathbb{R}^{d}\) is the feature vector of sample \(i\).
-- \(y_i\) is the target value or class label.
-- \(n\) is the number of samples and \(d\) is the number of features.
+- $X \in \mathbb{R}^{n \times d}$ — матрица признаков, где $n$ — число объектов, а $d$ — число признаков.
+- $x_i \in \mathbb{R}^{d}$ — вектор признаков объекта $i$.
+- $y_i$ — целевое значение или метка класса объекта $i$.
+- $n$ — число объектов, $d$ — число признаков.
 
 ---
 
-## 1. Normalization
+## 1. Нормализация (Normalization)
 
-### Idea
+### Идея
 
-Features can have different units and scales. A feature measured in thousands may dominate distance calculations or optimization steps compared with a feature measured in fractions. Standardization transforms each feature so that it has zero mean and unit standard deviation.
+Признаки могут измеряться в разных единицах и иметь разные масштабы. Признак со значениями в тысячах может непропорционально сильно влиять на вычисление расстояний или шаги оптимизации по сравнению с признаком, значения которого лежат в пределах долей единицы. Стандартизация преобразует каждый признак так, чтобы его среднее значение стало равным нулю, а стандартное отклонение — единице.
 
-For a feature \(x = (x_1,\ldots,x_n)\), its mean is
+Для признака $x=(x_1,\ldots,x_n)$ среднее значение вычисляется так:
 
-\[
-\mu = \frac{1}{n}\sum_{i=1}^{n}x_i,
-\]
+$$
+\mu = \frac{1}{n}\sum_{i=1}^{n}x_i.
+$$
 
-and its population standard deviation is
+Популяционное стандартное отклонение:
 
-\[
+$$
 \sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i-\mu)^2}.
-\]
+$$
 
-Each value is transformed as
+Каждое значение преобразуется по формуле:
 
-\[
+$$
 z_i = \frac{x_i-\mu}{\sigma}.
-\]
+$$
 
-After standardization, the transformed feature has mean zero and (when \(\sigma > 0\)) population variance one.
+После стандартизации среднее преобразованного признака равно нулю, а его популяционная дисперсия (при $\sigma>0$) — единице.
 
-### Procedure
+### Порядок действий
 
-1. Compute the mean of the input values.
-2. Compute the population standard deviation.
-3. Subtract the mean from every value.
-4. Divide each centered value by the standard deviation.
+1. Вычислить среднее значение входных данных.
+2. Вычислить популяционное стандартное отклонение.
+3. Вычесть среднее из каждого значения.
+4. Разделить каждое центрированное значение на стандартное отклонение.
 
-### Implementation notes
+### Особенности реализации
 
-The project's `normalize` function operates on a one-dimensional list of values and returns a standardized list. It uses the population standard deviation, i.e. the denominator is \(n\), not \(n-1\). Empty input and zero standard deviation are rejected because the requested transformation is undefined in those cases.
+Функция normalize в проекте принимает одномерный список значений и возвращает стандартизированный список. Используется популяционное стандартное отклонение: в знаменателе стоит $n$, а не $n-1$. Пустой вход и нулевое стандартное отклонение приводят к ошибке, поскольку в этих случаях требуемое преобразование не определено.
 
-This function is a direct transformation, not a fitted preprocessing object: it does not store training statistics for later application to a separate dataset. In a production pipeline, statistics must be computed on the training data only and then reused unchanged on validation and test data to avoid data leakage.
+Эта функция выполняет непосредственное преобразование, а не обучает отдельный объект предобработки: она не сохраняет статистики обучающей выборки для последующего применения к другим данным. В production-пайплайне статистики необходимо вычислять только на обучающей выборке, а затем без изменений применять к валидационной и тестовой выборкам. Иначе возникает утечка данных (data leakage).
 
 ---
 
-## 2. Linear Regression
+## 2. Линейная регрессия (Linear Regression)
 
-### Problem
+### Постановка задачи
 
-Linear regression models a continuous target as a linear function of the input features:
+Линейная регрессия моделирует непрерывную целевую переменную как линейную функцию входных признаков:
 
-\[
+$$
 \hat{y}_i = w^\top x_i + b,
-\]
+$$
 
-where \(w \in \mathbb{R}^{d}\) is the coefficient vector and \(b\) is the intercept.
+где $w \in \mathbb{R}^{d}$ — вектор коэффициентов, а $b$ — свободный коэффициент (intercept).
 
-For a dataset, predictions can be written in matrix form. Append a column of ones to \(X\) and combine the coefficients and intercept:
+Для всей выборки предсказания можно записать в матричной форме. Добавим к $X$ столбец единиц, а коэффициенты и свободный член объединим в один вектор:
 
-\[
+$$
 \widetilde{X} =
 \begin{bmatrix}
 x_1^\top & 1\\
@@ -78,450 +78,450 @@ x_n^\top & 1
 \begin{bmatrix}
 w\\b
 \end{bmatrix}.
-\]
+$$
 
-Then \(\hat{y} = \widetilde{X}\theta\).
+Тогда $\hat{y}=\widetilde{X}\theta$.
 
-### Objective: ordinary least squares
+### Целевая функция: метод наименьших квадратов
 
-The ordinary least squares (OLS) objective minimizes the sum of squared residuals:
+Метод наименьших квадратов (Ordinary Least Squares, OLS) минимизирует сумму квадратов остатков:
 
-\[
+$$
 J(\theta) = \|\widetilde{X}\theta-y\|_2^2
 = \sum_{i=1}^{n}(\hat{y}_i-y_i)^2.
-\]
+$$
 
-If the design matrix has full column rank, the normal-equation solution is
+Если матрица признаков имеет полный столбцовый ранг, решение через нормальное уравнение имеет вид:
 
-\[
+$$
 \theta = (\widetilde{X}^\top\widetilde{X})^{-1}
 \widetilde{X}^\top y.
-\]
+$$
 
-Explicitly forming the inverse is generally undesirable numerically. A least-squares solver instead computes a solution using a numerically more robust factorization-based method and can handle rank-deficient or underdetermined systems.
+Явное вычисление обратной матрицы обычно нежелательно с точки зрения численной устойчивости. Вместо этого решатель задачи наименьших квадратов вычисляет решение с помощью более устойчивых методов факторизации и может работать с матрицами, не имеющими полного ранга, а также с недоопределёнными системами.
 
-### Procedure
+### Порядок работы
 
-1. Validate the dimensions and values of \(X\) and \(y\).
-2. Add a column of ones to \(X\) to represent the intercept.
-3. Solve the least-squares problem.
-4. Store the feature coefficients and intercept.
-5. For prediction, calculate \(Xw+b\).
+1. Проверить размерности и значения $X$ и $y$.
+2. Добавить к $X$ столбец единиц для учёта свободного коэффициента.
+3. Решить задачу наименьших квадратов.
+4. Сохранить коэффициенты признаков и свободный коэффициент.
+5. Для предсказания вычислить $Xw+b$.
 
-### Implementation notes
+### Особенности реализации
 
-The implementation uses `numpy.linalg.lstsq` rather than explicitly calculating a matrix inverse. The fitted coefficient vector and intercept are stored separately. Prediction checks that the model has been fitted and that the number of input features matches the training data.
+В реализации используется функция numpy.linalg.lstsq, а не явное вычисление обратной матрицы. Вектор коэффициентов и свободный коэффициент хранятся отдельно. При предсказании проверяется, что модель уже обучена и что число входных признаков совпадает с числом признаков обучающей выборки.
 
-OLS provides a closed-form numerical solution to the optimization problem; this implementation does not use gradient descent. The model is linear in its parameters and can represent nonlinear relationships only when nonlinear transformations or interaction features are supplied explicitly.
+OLS даёт численное решение задачи оптимизации без итерационного градиентного спуска. Модель линейна по параметрам и может описывать нелинейные зависимости только в том случае, если нелинейные преобразования или признаки взаимодействия были добавлены заранее.
 
 ---
 
-## 3. Logistic Regression
+## 3. Логистическая регрессия (Logistic Regression)
 
-### Problem
+### Постановка задачи
 
-Logistic regression is a linear classifier for binary targets. It first computes a linear score
+Логистическая регрессия — линейный классификатор для бинарной целевой переменной. Сначала вычисляется линейная оценка:
 
-\[
-z_i = w^\top x_i+b
-\]
+$$
+z_i = w^\top x_i+b,
+$$
 
-and maps the score to a probability using the sigmoid function:
+затем она преобразуется в вероятность с помощью сигмоиды:
 
-\[
+$$
 \sigma(z) = \frac{1}{1+e^{-z}},
 \qquad
 P(y_i=1\mid x_i)=\sigma(z_i).
-\]
+$$
 
-The probability of class zero is \(1-\sigma(z_i)\).
+Вероятность принадлежности к классу 0 равна $1-\sigma(z_i)$.
 
-### Loss function
+### Функция потерь
 
-For binary labels \(y_i\in\{0,1\}\), the binary cross-entropy (log loss) is
+Для бинарных меток $y_i\in\{0,1\}$ бинарная кросс-энтропия (Binary Cross-Entropy, log loss) задаётся формулой:
 
-\[
+$$
 \ell_i =
 -\left[
 y_i\log(p_i)+(1-y_i)\log(1-p_i)
 \right],
-\]
+$$
 
-where \(p_i=\sigma(z_i)\). The objective is the mean loss over the training samples:
+где $p_i=\sigma(z_i)$. Целевая функция — среднее значение потерь по обучающим объектам:
 
-\[
+$$
 J(w,b)=\frac{1}{n}\sum_{i=1}^{n}\ell_i.
-\]
+$$
 
-For a batch of \(m\) samples, the gradients are
+Для батча из $m$ объектов градиенты имеют вид:
 
-\[
+$$
 \nabla_w J = \frac{1}{m}X^\top(p-y),
 \qquad
 \frac{\partial J}{\partial b}
 =\frac{1}{m}\sum_{i=1}^{m}(p_i-y_i).
-\]
+$$
 
-A gradient-descent update with learning rate \(\eta\) is
+Обновление параметров градиентным спуском с шагом обучения $\eta$:
 
-\[
+$$
 w \leftarrow w-\eta\nabla_wJ,
 \qquad
 b \leftarrow b-\eta\frac{\partial J}{\partial b}.
-\]
+$$
 
-### Mini-batch training
+### Обучение на мини-батчах
 
-Instead of calculating gradients over the entire dataset for every update, mini-batch gradient descent divides the data into smaller batches. Each batch produces one parameter update. Shuffling the sample order between epochs can reduce sensitivity to the original ordering.
+Вместо вычисления градиента по всей обучающей выборке на каждом шаге mini-batch gradient descent делит данные на небольшие батчи. Каждый батч приводит к отдельному обновлению параметров. Перемешивание объектов перед каждой эпохой может уменьшить зависимость обучения от исходного порядка данных.
 
-### Prediction
+### Предсказание
 
-The probability output is \(p_i\). A threshold \(t\) converts it into a class:
+Модель возвращает вероятность $p_i$. Порог $t$ преобразует её в метку класса:
 
-\[
+$$
 \hat{y}_i =
 \begin{cases}
 1,&p_i\ge t,\\
 0,&p_i<t.
 \end{cases}
-\]
+$$
 
-The conventional default threshold is \(0.5\), but it can be changed to trade precision against recall.
+Стандартное значение порога — $0.5$, но его можно менять, регулируя компромисс между precision и recall.
 
-### Implementation notes
+### Особенности реализации
 
-The project initializes weights and bias to zero and implements mini-batch gradient descent with configurable learning rate, number of epochs, batch size, shuffling, and random state. The sigmoid calculation is implemented with numerically stable branches to avoid unnecessary overflow for large positive or negative scores. `predict_proba` returns both class probabilities, while `predict` applies a validated threshold.
+Веса и свободный коэффициент инициализируются нулями. Реализован mini-batch gradient descent с настраиваемыми шагом обучения, числом эпох, размером батча, перемешиванием данных и параметром random_state. Сигмоида вычисляется численно устойчивым способом с использованием разных ветвей для больших положительных и отрицательных значений, чтобы избежать лишнего переполнения. Метод predict_proba возвращает вероятности обоих классов, а predict применяет проверенный порог.
 
-The implementation is for binary classification. It does not automatically choose a decision threshold or calibrate probabilities. Performance depends on feature scaling, learning rate, batch size, and the number of epochs.
+Реализация предназначена для бинарной классификации. Она не подбирает порог автоматически и не выполняет калибровку вероятностей. Качество обучения зависит от масштаба признаков, шага обучения, размера батча и числа эпох.
 
 ---
 
-## 4. K-Nearest Neighbors (KNN)
+## 4. Метод k ближайших соседей (KNN)
 
-### Idea
+### Идея
 
-KNN is a non-parametric, instance-based method. It does not learn a compact set of coefficients during fitting; instead, it stores the training samples and predicts from the closest observations.
+KNN — непараметрический алгоритм, основанный на примерах. Во время обучения он не подбирает компактный набор коэффициентов, а сохраняет обучающие объекты и использует их при предсказании.
 
-For a query point \(x\), the algorithm finds the \(k\) training samples with the smallest distance to \(x\). The predicted class is selected from their labels.
+Для новой точки $x$ алгоритм находит $k$ обучающих объектов с наименьшим расстоянием до неё. Предсказанный класс определяется по меткам этих соседей.
 
-### Distance metrics
+### Метрики расстояния
 
-For vectors \(x,z\in\mathbb{R}^{d}\), common metrics include:
+Для векторов $x,z\in\mathbb{R}^{d}$ можно использовать несколько распространённых метрик.
 
-**Euclidean distance**
+**Евклидово расстояние**
 
-\[
+$$
 d_2(x,z)=\sqrt{\sum_{j=1}^{d}(x_j-z_j)^2}.
-\]
+$$
 
-**Manhattan distance**
+**Манхэттенское расстояние**
 
-\[
+$$
 d_1(x,z)=\sum_{j=1}^{d}|x_j-z_j|.
-\]
+$$
 
-**Minkowski distance**
+**Расстояние Минковского**
 
-\[
+$$
 d_p(x,z)=
 \left(\sum_{j=1}^{d}|x_j-z_j|^p\right)^{1/p},
 \qquad p\ge1.
-\]
+$$
 
-Euclidean and Manhattan distances are special cases of the Minkowski metric with \(p=2\) and \(p=1\), respectively.
+Евклидово и манхэттенское расстояния — частные случаи метрики Минковского при $p=2$ и $p=1$ соответственно.
 
-### Voting
+### Голосование
 
-With uniform weights, each neighbor contributes one vote. The class score is proportional to the number of neighbors belonging to that class.
+При равномерном взвешивании каждый сосед даёт один голос. Оценка класса пропорциональна числу соседей, принадлежащих этому классу.
 
-With distance weights, closer neighbors contribute more:
+При взвешивании по расстоянию более близкие соседи влияют сильнее:
 
-\[
+$$
 \alpha_i = \frac{1}{d(x,x_i)}.
-\]
+$$
 
-The class score is the sum of weights for neighbors belonging to that class. If one or more selected neighbors have zero distance, the implementation gives the prediction to the exact-match neighbors rather than allowing division by zero.
+Оценка класса равна сумме весов соседей, принадлежащих этому классу. Если среди выбранных соседей есть объекты с нулевым расстоянием, реализация использует только совпадающие объекты, чтобы избежать деления на ноль.
 
-Class probabilities are obtained by normalizing the class scores across classes.
+Вероятности классов получаются нормализацией оценок по всем классам.
 
-### Procedure
+### Порядок работы
 
-1. Store the training feature matrix and labels.
-2. Compute distances from a query point to all stored training samples.
-3. Select the \(k\) smallest distances.
-4. Aggregate their labels using uniform or distance-based weights.
-5. Normalize class scores to obtain probabilities; select the highest-scoring class.
+1. Сохранить матрицу обучающих признаков и метки классов.
+2. Вычислить расстояния от новой точки до всех обучающих объектов.
+3. Выбрать $k$ объектов с наименьшими расстояниями.
+4. Объединить их голоса с равными весами или с весами, зависящими от расстояния.
+5. Нормализовать оценки классов для получения вероятностей и выбрать класс с наибольшей оценкой.
 
-### Implementation notes
+### Особенности реализации
 
-The classifier supports Euclidean, Manhattan, and Minkowski distances, along with uniform and distance weighting. The number of neighbors and Minkowski parameter are validated. Since KNN relies on distances, feature scaling is especially important.
+Классификатор поддерживает евклидово, манхэттенское расстояние и расстояние Минковского, а также равномерное взвешивание и взвешивание по расстоянию. Число соседей и параметр Минковского проходят проверку. Поскольку KNN опирается на расстояния, масштабирование признаков особенно важно.
 
-Prediction cost grows with the number of stored samples and feature dimensions because distances are computed against the training set. KNN also stores the training data, making it a memory-based rather than a compact parametric model.
+Стоимость предсказания растёт с увеличением числа обучающих объектов и размерности признакового пространства, поскольку расстояния вычисляются до всей обучающей выборки. Кроме того, KNN хранит обучающие данные в памяти и потому является алгоритмом, основанным на хранении примеров, а не компактной параметрической моделью.
 
 ---
 
-## 5. Decision Tree Classifier
+## 5. Дерево решений (Decision Tree Classifier)
 
-### Idea
+### Идея
 
-A decision tree recursively partitions the feature space using rules of the form
+Дерево решений рекурсивно разбивает пространство признаков с помощью правил вида
 
-\[
-x_j \le t
-\]
+$$
+x_j \le t,
+$$
 
-for a selected feature \(j\) and threshold \(t\). Each split creates left and right child nodes. A leaf predicts a class, commonly the majority class among the samples reaching that leaf.
+где $j$ — выбранный признак, а $t$ — порог. Каждое разбиение создаёт левый и правый дочерние узлы. Лист предсказывает класс — обычно наиболее частый среди объектов, попавших в этот лист.
 
-### Impurity
+### Неоднородность узла
 
-A node is pure when all samples belong to the same class. Impurity measures how mixed the class distribution is.
+Узел является чистым, если все объекты в нём принадлежат одному классу. Критерий неоднородности измеряет смешанность распределения классов.
 
-**Gini impurity**
+**Критерий Джини**
 
-\[
+$$
 G(S)=1-\sum_{k=1}^{K}p_k^2,
-\]
+$$
 
-where \(p_k\) is the fraction of samples in class \(k\).
+где $p_k$ — доля объектов класса $k$.
 
-**Entropy**
+**Энтропия**
 
-\[
+$$
 H(S)=-\sum_{k=1}^{K}p_k\log_2 p_k,
-\]
+$$
 
-with the convention \(0\log_2 0=0\).
+при соглашении $0\log_2 0=0$.
 
-Both measures are zero for a pure node and larger for more mixed class distributions.
+Оба критерия равны нулю для чистого узла и увеличиваются по мере смешивания классов.
 
-### Split quality
+### Качество разбиения
 
-For a candidate split of parent set \(S\) into left and right subsets \(S_L,S_R\), the weighted child impurity is
+Пусть разбиение родительского множества $S$ создаёт левое и правое подмножества $S_L$ и $S_R$. Взвешенная неоднородность дочерних узлов:
 
-\[
+$$
 I_{\text{children}} =
 \frac{|S_L|}{|S|}I(S_L)
 +
 \frac{|S_R|}{|S|}I(S_R).
-\]
+$$
 
-The impurity decrease is
+Уменьшение неоднородности:
 
-\[
+$$
 \Delta I =
 I(S)-I_{\text{children}}.
-\]
+$$
 
-The algorithm selects the split with the largest impurity decrease (equivalently, the smallest weighted child impurity for a fixed parent).
+Алгоритм выбирает разбиение с наибольшим уменьшением неоднородности (что эквивалентно выбору наименьшей взвешенной неоднородности дочерних узлов для одного и того же родительского узла).
 
-For a numerical feature, candidate thresholds can be formed between adjacent distinct sorted feature values. A midpoint threshold separates the corresponding values without placing a training observation exactly on the boundary.
+Для числового признака кандидаты на порог можно сформировать между соседними различными значениями отсортированного признака. Порог в середине интервала разделяет соответствующие значения и не помещает обучающий объект точно на границу.
 
-### Recursive construction
+### Рекурсивное построение
 
-1. Check whether a stopping condition has been reached.
-2. Enumerate candidate feature/threshold splits.
-3. Reject splits that violate minimum leaf-size constraints.
-4. Calculate the weighted impurity of each valid split.
-5. Select the best split.
-6. Partition the samples and recursively build the left and right subtrees.
-7. If no valid split exists, create a leaf using the majority class.
+1. Проверить, достигнут ли критерий остановки.
+2. Перебрать возможные разбиения по признакам и порогам.
+3. Отбросить разбиения, нарушающие ограничение минимального размера листа.
+4. Вычислить взвешенную неоднородность для каждого допустимого разбиения.
+5. Выбрать лучшее разбиение.
+6. Разделить объекты и рекурсивно построить левое и правое поддеревья.
+7. Если допустимого разбиения нет, создать лист с наиболее частым классом.
 
-Common stopping controls include maximum tree depth and minimum sample counts for splitting and for leaves.
+К распространённым ограничениям относятся максимальная глубина дерева, минимальное число объектов для разбиения узла и минимальное число объектов в листе.
 
-### Implementation notes
+### Особенности реализации
 
-The project supports Gini impurity and entropy, recursive binary splitting, depth and sample-count constraints, and feature subsampling through `max_features`. Tree nodes are represented as dictionaries containing split information or a leaf prediction. A dictionary representation keeps the tree structure explicit without introducing a separate node class whose methods are not needed by this implementation.
+Проект поддерживает критерии Джини и энтропию, рекурсивные бинарные разбиения, ограничения по глубине и числу объектов, а также выбор подмножества признаков через параметр max_features. Узлы дерева представлены словарями, содержащими параметры разбиения или предсказание листа. Такое представление делает структуру дерева явной и не требует отдельного класса узла с методами, которые этой реализации не нужны.
 
-Decision trees can model nonlinear decision boundaries and interactions, but individual trees can be unstable and prone to overfitting. Depth and sample constraints limit complexity; they do not guarantee optimal generalization.
+Деревья решений способны строить нелинейные границы классификации и учитывать взаимодействия признаков, но отдельные деревья могут быть нестабильными и склонными к переобучению. Ограничения глубины и числа объектов уменьшают сложность, но сами по себе не гарантируют хорошую обобщающую способность.
 
 ---
 
-## 6. Random Forest Classifier
+## 6. Случайный лес (Random Forest Classifier)
 
-### Idea
+### Идея
 
-A random forest is an ensemble of decision trees. It reduces the variance of a single tree by training multiple diverse trees and aggregating their predictions.
+Случайный лес — ансамбль деревьев решений. Он уменьшает разброс предсказаний отдельного дерева за счёт обучения нескольких разнообразных деревьев и объединения их результатов.
 
-Two sources of randomness are central:
+Важны два источника случайности:
 
-1. **Bootstrap sampling:** each tree is trained on a sample drawn from the training set with replacement.
-2. **Random feature subsets:** at each split, a tree considers only a subset of available features.
+1. **Bootstrap-выборки:** каждое дерево обучается на выборке, полученной из исходных обучающих объектов с возвращением.
+2. **Случайные подмножества признаков:** в каждом узле дерево рассматривает только часть доступных признаков.
 
-These mechanisms reduce correlation between trees, which makes aggregation more effective.
+Эти механизмы уменьшают корреляцию между деревьями и повышают эффективность их объединения.
 
-### Bootstrap samples
+### Bootstrap-выборки
 
-For a training set of \(n\) observations, a bootstrap dataset is created by drawing \(n\) indices independently with replacement. Some original observations may appear multiple times, while others are not selected for that tree.
+Для обучающей выборки из $n$ объектов bootstrap-выборка строится независимым выбором $n$ индексов с возвращением. Поэтому некоторые исходные объекты могут встретиться несколько раз, а некоторые не попасть в выборку конкретного дерева.
 
-For a single bootstrap sample, the probability that a particular observation is not selected in one draw is \(1-1/n\). After \(n\) draws, its probability of being absent is
+Вероятность того, что конкретный объект не будет выбран за один шаг, равна $1-1/n$. После $n$ шагов вероятность не попасть в bootstrap-выборку составляет
 
-\[
+$$
 \left(1-\frac{1}{n}\right)^n
 \approx e^{-1}.
-\]
+$$
 
-Thus, roughly 36.8% of observations are expected to be out-of-bag (OOB) for a tree.
+Таким образом, в среднем около 36,8% объектов оказываются вне bootstrap-выборки конкретного дерева. Такие объекты называются out-of-bag (OOB).
 
-### Aggregation
+### Объединение предсказаний
 
-For classification, each tree predicts a class. The forest prediction is the majority vote:
+В задаче классификации каждое дерево предсказывает класс. Итоговое предсказание леса — класс, набравший большинство голосов:
 
-\[
+$$
 \hat{y}(x)=
 \operatorname{mode}
 \{T_1(x),T_2(x),\ldots,T_B(x)\},
-\]
+$$
 
-where \(B\) is the number of trees.
+где $B$ — число деревьев.
 
-### Out-of-bag evaluation
+### Оценка out-of-bag
 
-An observation can be evaluated using only trees whose bootstrap samples did not contain that observation. Its OOB prediction aggregates those trees' predictions. OOB accuracy compares these predictions with the true labels over observations that received at least one OOB prediction.
+Объект можно оценить с помощью только тех деревьев, в bootstrap-выборки которых он не попал. Его OOB-предсказание получается объединением предсказаний этих деревьев. OOB accuracy сравнивает такие предсказания с истинными метками для объектов, получивших хотя бы одно OOB-предсказание.
 
-OOB evaluation provides an internal estimate without reserving a separate validation split, although it is not a substitute for a carefully designed final test set.
+OOB-оценка позволяет получить внутреннюю оценку качества без отдельной валидационной выборки, но не заменяет корректно сформированную финальную тестовую выборку.
 
-### Implementation notes
+### Особенности реализации
 
-The project combines bootstrap sampling, independently seeded trees, feature subsampling, majority voting, and OOB accuracy. It aggregates hard class predictions using majority voting and exposes a `predict` method; class-probability estimation is not implemented. Independent random states make the trees' random choices reproducible while avoiding identical random streams.
+Реализация объединяет bootstrap sampling, независимую инициализацию генераторов случайных чисел для деревьев, случайный выбор признаков, голосование большинством и OOB accuracy. Она агрегирует жёсткие предсказания классов и предоставляет метод predict; оценка вероятностей классов не реализована. Независимые состояния генераторов обеспечивают воспроизводимость случайных решений деревьев без использования одинаковых последовательностей случайных чисел.
 
-A forest generally offers better stability than one unconstrained tree, at the cost of more computation and memory. Its performance depends on the number and depth of trees, feature sampling, and data characteristics.
+Обычно случайный лес стабильнее одного неограниченного дерева, но требует больше вычислительных ресурсов и памяти. Качество зависит от числа и глубины деревьев, способа выбора признаков и особенностей данных.
 
 ---
 
-## 7. K-Means
+## 7. Метод K-Means
 
-### Problem
+### Постановка задачи
 
-K-Means partitions \(n\) observations into \(K\) clusters. Each cluster is represented by its centroid, the mean of the points assigned to that cluster.
+K-Means разбивает $n$ объектов на $K$ кластеров. Каждый кластер описывается центроидом — средним значением объектов, отнесённых к этому кластеру.
 
-The objective is to minimize the within-cluster sum of squared distances (inertia):
+Целевая функция — сумма квадратов расстояний от объектов до центроидов назначенных им кластеров (inertia):
 
-\[
+$$
 J(C,\mu)=
 \sum_{i=1}^{n}
 \|x_i-\mu_{c_i}\|_2^2,
-\]
+$$
 
-where \(c_i\in\{1,\ldots,K\}\) is the cluster assignment of sample \(i\), and \(\mu_k\) is centroid \(k\).
+где $c_i\in\{1,\ldots,K\}$ — номер кластера объекта $i$, а $\mu_k$ — центроид кластера $k$.
 
-### Lloyd's algorithm
+### Алгоритм Ллойда
 
-K-Means alternates between two steps:
+K-Means чередует два шага.
 
-**Assignment step**
+**Шаг назначения (assignment)**
 
-Assign each sample to its nearest centroid:
+Каждый объект относится к ближайшему центроиду:
 
-\[
+$$
 c_i = \arg\min_{k\in\{1,\ldots,K\}}
 \|x_i-\mu_k\|_2^2.
-\]
+$$
 
-**Update step**
+**Шаг обновления (update)**
 
-Recalculate each centroid as the mean of the samples assigned to it:
+Каждый центроид пересчитывается как среднее объектов своего кластера:
 
-\[
+$$
 \mu_k =
 \frac{1}{|C_k|}
 \sum_{i:c_i=k}x_i.
-\]
+$$
 
-The two steps repeat until assignments or centroids stop changing sufficiently, or a maximum number of iterations is reached.
+Шаги повторяются до тех пор, пока назначения или положения центроидов не перестанут существенно меняться, либо пока не будет достигнуто максимальное число итераций.
 
-Each step does not increase the K-Means objective, but the algorithm can converge to a local minimum. Initialization therefore matters.
+Каждый шаг не увеличивает значение целевой функции K-Means, однако алгоритм может сойтись к локальному минимуму. Поэтому начальная инициализация имеет значение.
 
-### Initialization
+### Инициализация
 
-**Random initialization** selects initial centroids from the data (or according to the implementation's random initialization procedure).
+**Случайная инициализация** выбирает начальные центроиды из обучающих объектов без повторений.
 
-**K-Means++** spreads initial centroids out probabilistically. After selecting the first center, each subsequent point is selected with probability proportional to its squared distance from the nearest already selected center:
+**K-Means++** вероятностно выбирает начальные центроиды так, чтобы они были распределены по пространству. Первый центр выбирается случайно. Вероятность выбора каждой следующей точки пропорциональна квадрату расстояния до ближайшего уже выбранного центра:
 
-\[
-P(x_i\text{ selected}) =
+$$
+P(x_i\text{ выбран}) =
 \frac{D(x_i)^2}{\sum_j D(x_j)^2},
-\]
+$$
 
-where \(D(x_i)\) is the distance from \(x_i\) to its nearest selected center.
+где $D(x_i)$ — расстояние от $x_i$ до ближайшего выбранного центра.
 
-Multiple initializations run the algorithm from different starting points; the solution with the smallest inertia is retained.
+При нескольких запусках алгоритм стартует из разных начальных положений; сохраняется решение с наименьшей inertia.
 
-### Implementation notes
+### Особенности реализации
 
-The implementation supports random and K-Means++ initialization, multiple initializations, and inertia as the within-cluster sum of squared distances. Random initialization selects initial centroids from the training samples without replacement. If a cluster becomes empty, its centroid is moved to the sample with the greatest distance from its assigned centroid. Random states make initialization reproducible.
+Реализация поддерживает случайную инициализацию и K-Means++, несколько запусков и вычисление inertia как суммы квадратов расстояний внутри кластеров. Если кластер оказывается пустым, его центроид переносится к объекту с наибольшим расстоянием до назначенного ему центроида. Начальное значение генератора случайных чисел позволяет воспроизводить инициализацию.
 
-K-Means assumes that a mean is a meaningful cluster representative and uses Euclidean geometry. It can perform poorly on clusters with strongly different sizes, densities, or non-spherical shapes. Feature scaling can materially change the result.
+K-Means предполагает, что среднее является осмысленным представителем кластера, и использует евклидову геометрию. Алгоритм может плохо работать с кластерами существенно разного размера, плотности или несферической формы. Масштабирование признаков может заметно изменить результат.
 
 ---
 
-## 8. Principal Component Analysis (PCA)
+## 8. Метод главных компонент (PCA)
 
-### Idea
+### Идея
 
-PCA is a linear dimensionality-reduction method. It finds orthogonal directions, called principal components, that capture as much variance in the data as possible.
+PCA — линейный метод снижения размерности. Он находит ортогональные направления, называемые главными компонентами, вдоль которых данные имеют максимально возможную дисперсию.
 
-Given a centered data matrix \(X_c\), the population covariance convention used here is
+Для центрированной матрицы данных $X_c$ в проекте используется следующая договорённость для вычисления ковариационной матрицы:
 
-\[
+$$
 \Sigma = \frac{1}{n}X_c^\top X_c.
-\]
+$$
 
-The covariance matrix is symmetric and positive semidefinite. Its eigenvectors define principal directions, and its eigenvalues quantify the variance along those directions:
+Ковариационная матрица симметрична и положительно полуопределена. Её собственные векторы задают главные направления, а собственные значения показывают дисперсию вдоль этих направлений:
 
-\[
+$$
 \Sigma v_j = \lambda_j v_j.
-\]
+$$
 
-Eigenvectors are ordered by descending eigenvalue so that the first component captures the largest possible variance, the second captures the largest remaining variance subject to orthogonality, and so on.
+Собственные векторы упорядочиваются по убыванию собственных значений. Первая компонента захватывает максимально возможную дисперсию, вторая — максимально возможную оставшуюся дисперсию при условии ортогональности первой, и так далее.
 
-### Projection
+### Проекция
 
-Let \(V_k\in\mathbb{R}^{d\times k}\) contain the first \(k\) principal eigenvectors as columns. The lower-dimensional representation is
+Пусть $V_k\in\mathbb{R}^{d\times k}$ — матрица, столбцами которой являются первые $k$ главных собственных векторов. Представление данных в пространстве меньшей размерности вычисляется так:
 
-\[
+$$
 Z = X_c V_k.
-\]
+$$
 
-The approximate reconstruction in the original feature space is
+Приближённое восстановление данных в исходном пространстве признаков:
 
-\[
+$$
 \widehat{X}=ZV_k^\top+\mu,
-\]
+$$
 
-where \(\mu\) is the original feature-wise mean.
+где $\mu$ — исходный вектор средних значений признаков.
 
-### Explained variance
+### Объяснённая дисперсия
 
-The explained variance ratio of component \(j\) is
+Доля дисперсии, объясняемая компонентой $j$:
 
-\[
+$$
 r_j=\frac{\lambda_j}{\sum_{\ell=1}^{d}\lambda_\ell}.
-\]
+$$
 
-The cumulative explained variance for the first \(k\) components is
+Накопленная объяснённая дисперсия первых $k$ компонент:
 
-\[
+$$
 R_k=\sum_{j=1}^{k}r_j.
-\]
+$$
 
-It describes the fraction of total variance retained by the selected components. It is not, by itself, a guarantee that the same fraction of predictive information is preserved for a particular target.
+Она показывает, какая доля общей дисперсии сохраняется выбранными компонентами. Сама по себе эта величина не гарантирует, что такая же доля информации, важной для предсказания конкретной целевой переменной, будет сохранена.
 
-### Choosing the number of components
+### Выбор числа компонент
 
-The number of retained components can be specified directly as an integer \(k\), or selected by a target explained-variance threshold \(\alpha\in(0,1]\). An integer component count is capped at \(\min(n,d)\), where \(n\) is the number of samples and \(d\) is the number of features. For the latter, choose the smallest \(k\) for which
+Число компонент можно задать непосредственно целым числом $k$ или выбрать по целевому порогу объяснённой дисперсии $\alpha\in(0,1]$. Целое число компонент ограничивается значением $\min(n,d)$, где $n$ — число объектов, а $d$ — число признаков. Для порогового варианта выбирается наименьшее $k$, при котором
 
-\[
+$$
 R_k\ge\alpha.
-\]
+$$
 
-### Implementation notes
+### Особенности реализации
 
-The project centers the input data, constructs the covariance matrix using the \(1/n\) convention, and uses an eigendecomposition of the symmetric covariance matrix. Components are ordered by descending eigenvalue. The implementation supports an explicit integer component count, retaining all components, or selecting the smallest count that reaches a requested explained-variance threshold.
+Реализация центрирует входные данные, строит ковариационную матрицу с множителем $1/n$ и выполняет спектральное разложение симметричной матрицы. Компоненты сортируются по убыванию собственных значений. Можно явно задать целое число компонент, оставить все компоненты или выбрать минимальное число компонент, при котором достигается требуемая доля объяснённой дисперсии.
 
-PCA is sensitive to feature scales, so standardization may be appropriate before fitting when features use different units. The signs of eigenvectors are mathematically arbitrary: a component and its negation describe the same principal direction. PCA captures linear variance structure and may not preserve nonlinear structure or target-relevant information.
+PCA чувствителен к масштабу признаков, поэтому при разных единицах измерения перед обучением может потребоваться стандартизация. Знаки собственных векторов математически произвольны: компонент и его отрицание задают одно и то же направление. PCA описывает линейную структуру дисперсии и может не сохранять нелинейную структуру данных или информацию, важную для целевой переменной.
 
 ---
 
-## Further reading
+## Что изучать дальше
 
-These notes describe the mathematical core needed to understand the implementations. For deeper study, useful topics include numerical linear algebra, statistical learning theory, bias-variance trade-off, optimization, model evaluation, and the effect of preprocessing on learning algorithms.
+В этих заметках собрана математическая основа, необходимая для понимания представленных реализаций. Для дальнейшего углубления полезно изучить численные методы линейной алгебры, статистическую теорию обучения, компромисс смещения и разброса (bias-variance trade-off), методы оптимизации, оценку качества моделей и влияние предобработки данных на обучение.
