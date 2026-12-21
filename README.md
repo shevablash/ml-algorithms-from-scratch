@@ -1,124 +1,124 @@
-# ML Algorithms from Scratch
+# ML-алгоритмы с нуля
 
-A hands-on implementation of fundamental machine learning algorithms using Python and NumPy.
+Учебный проект по реализации базовых алгоритмов машинного обучения на Python и NumPy.
 
-The purpose of this project is to understand the mathematical foundations and mechanics behind common ML methods by implementing their core logic, documenting the underlying ideas, and validating the implementations with tests. Scikit-learn is used as a reference in selected experiments, not as the implementation of the algorithms themselves.
+Цель проекта — разобраться в математических основах и внутренней механике распространённых ML-алгоритмов: самостоятельно реализовать их ключевую логику, описать основные идеи и проверить поведение с помощью тестов. Scikit-learn используется как эталон в отдельных экспериментах, но не как основа самих реализаций.
 
-## Implemented algorithms
+## Реализованные алгоритмы
 
-| Area | Algorithm | Main concepts |
+| Раздел | Алгоритм | Основные понятия |
 |---|---|---|
-| Preprocessing | Normalization | Standardization, mean, standard deviation |
-| Supervised learning | Linear Regression | Ordinary least squares, least-squares solution |
-| Supervised learning | Logistic Regression | Sigmoid, binary cross-entropy, gradient descent |
-| Supervised learning | K-Nearest Neighbors | Distance metrics, neighbor voting, distance weighting |
-| Supervised learning | Decision Tree Classifier | Gini impurity, entropy, information gain, recursive splitting |
-| Ensemble learning | Random Forest Classifier | Bootstrap sampling, feature subsampling, out-of-bag evaluation |
-| Unsupervised learning | K-Means | Centroid-based clustering, initialization, inertia |
-| Dimensionality reduction | Principal Component Analysis (PCA) | Covariance matrix, eigendecomposition, explained variance |
+| Предобработка данных | Нормализация | Стандартизация, среднее, стандартное отклонение |
+| Обучение с учителем | Линейная регрессия | Метод наименьших квадратов, решение задачи наименьших квадратов |
+| Обучение с учителем | Логистическая регрессия | Сигмоида, бинарная кросс-энтропия, градиентный спуск |
+| Обучение с учителем | Метод k ближайших соседей (KNN) | Метрики расстояния, голосование соседей, взвешивание по расстоянию |
+| Обучение с учителем | Дерево решений | Критерий Джини, энтропия, прирост информации, рекурсивное разбиение |
+| Ансамблевые методы | Случайный лес | Bootstrap-выборки, случайный выбор признаков, оценка OOB |
+| Обучение без учителя | K-Means | Кластеризация по центроидам, инициализация, инерция |
+| Снижение размерности | Метод главных компонент (PCA) | Ковариационная матрица, спектральное разложение, объяснённая дисперсия |
 
-## Repository structure
+## Структура репозитория
 
-```text
+~~~text
 ml-algorithms-from-scratch/
-├── src/                       # Algorithm implementations
-├── tests/                     # Unit and behavior tests
+├── src/                       # Реализации алгоритмов
+├── tests/                     # Модульные тесты и проверки поведения
 ├── notebooks/
-│   ├── development_log.ipynb  # Development and implementation notebook
-│   └── visualizations.ipynb   # Visual explanations and experiments
+│   ├── development_log.ipynb  # Журнал разработки и экспериментов
+│   └── visualizations.ipynb   # Визуализации и демонстрации алгоритмов
 ├── docs/
-│   └── algorithm_notes.md     # Mathematical notes for all algorithms
+│   └── algorithm_notes.md     # Математические заметки по алгоритмам
 ├── README.md
 ├── requirements.txt
 └── .gitignore
-```
+~~~
 
-## Documentation
+## Документация
 
-The mathematical background, key equations, algorithm workflows, and implementation-specific decisions are described in [Algorithm Notes](docs/algorithm_notes.md).
+Математические основы, ключевые формулы, этапы работы алгоритмов и особенности конкретных реализаций описаны в документе [«Заметки об алгоритмах»](docs/algorithm_notes.md).
 
-The notebooks have separate purposes:
+У ноутбуков разные задачи:
 
-- **Development log** — a record of the implementation process, experiments, and practical decisions made while building the algorithms.
-- **Visualizations** — visual demonstrations of algorithm behavior, such as regression fits, classification boundaries, tree splits, centroid updates, and PCA projections. Selected comparisons with established library implementations may also be included.
+- **Журнал разработки** — история реализации, экспериментов и практических решений, принятых в ходе работы над алгоритмами.
+- **Визуализации** — наглядные демонстрации поведения алгоритмов: линии регрессии, границы классификации, разбиения деревьев, перемещение центроидов и проекции PCA. При необходимости здесь также будут представлены отдельные сравнения с библиотечными реализациями.
 
-## Getting started
+## Установка и запуск
 
-### 1. Clone the repository
+### 1. Клонирование репозитория
 
-```bash
+~~~bash
 git clone https://github.com/shevablash/ml-algorithms-from-scratch.git
 cd ml-algorithms-from-scratch
-```
+~~~
 
-### 2. Create and activate a virtual environment
+### 2. Создание и активация виртуального окружения
 
 **Windows (PowerShell):**
 
-```powershell
+~~~powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
+~~~
 
 **Linux / macOS:**
 
-```bash
+~~~bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
+~~~
 
-### 3. Install dependencies
+### 3. Установка зависимостей
 
-```bash
+~~~bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
+~~~
 
-### 4. Run the tests
+### 4. Запуск тестов
 
-Run from the repository root. Since the implementation modules are located in `src/`, add that directory to Python's module search path:
+Команды нужно выполнять из корневой директории репозитория. Поскольку модули с реализациями находятся в src/, эту директорию необходимо добавить в путь поиска модулей Python.
 
 **Linux / macOS:**
 
-```bash
+~~~bash
 PYTHONPATH=src python -m pytest
-```
+~~~
 
 **Windows (PowerShell):**
 
-```powershell
+~~~powershell
 $env:PYTHONPATH = "src"
 python -m pytest
-```
+~~~
 
-### 5. Open the notebooks
+### 5. Запуск ноутбуков
 
-```bash
+~~~bash
 jupyter notebook
-```
+~~~
 
-Then open a notebook from the `notebooks/` directory.
+После запуска открой нужный ноутбук из директории notebooks/.
 
-## Reproducibility
+## Воспроизводимость
 
-- Tests are intended to run from the repository root with a single command.
-- Randomized algorithms and experiments use configurable random seeds where applicable.
-- Demonstrations should fix their seeds when reproducible plots or numerical comparisons matter.
-- Comparisons with reference implementations should use the same datasets and data splits.
+- Тесты рассчитаны на запуск из корневой директории одной командой.
+- В алгоритмах и экспериментах со случайностью, где это предусмотрено, можно задавать начальное значение генератора случайных чисел.
+- Для воспроизводимости графиков и численных сравнений в демонстрациях следует фиксировать seed.
+- Сравнения с эталонными реализациями нужно проводить на одинаковых данных и с одинаковыми разбиениями.
 
-## Scope
+## Назначение и ограничения проекта
 
-This is an educational and portfolio project focused on algorithmic understanding and implementation. It is not intended to replace mature, optimized production libraries. The implementations prioritize clarity of the core methods, explicit input validation, and testability over performance on large datasets.
+Это учебный проект для изучения алгоритмов и демонстрации практических навыков. Он не предназначен для замены зрелых и оптимизированных библиотек, используемых в production-системах. Приоритет отдан понятности основной логики алгоритмов, явной проверке входных данных и возможности тестирования, а не производительности на больших объёмах данных.
 
-## Tech stack
+## Используемые технологии
 
 - Python
 - NumPy
-- scikit-learn (reference utilities and selected comparisons)
+- scikit-learn — эталонные инструменты и отдельные сравнения
 - pytest
 - Jupyter
-- Matplotlib and Pandas for exploratory analysis and visualizations
+- Matplotlib и Pandas — анализ данных и визуализации
 
-## License
+## Лицензия
 
-No license has been selected yet. Until a license is added, all rights are reserved by the repository owner.
+Лицензия пока не выбрана. До добавления лицензии все права на содержимое репозитория сохраняются за его владельцем.
