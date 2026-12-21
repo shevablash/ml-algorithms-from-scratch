@@ -190,7 +190,7 @@ The conventional default threshold is \(0.5\), but it can be changed to trade pr
 
 ### Implementation notes
 
-The project implements mini-batch gradient descent with configurable learning rate, number of epochs, batch size, shuffling, and random state. The sigmoid calculation is implemented with numerically stable branches to avoid unnecessary overflow for large positive or negative scores. `predict_proba` returns both class probabilities, while `predict` applies a validated threshold.
+The project initializes weights and bias to zero and implements mini-batch gradient descent with configurable learning rate, number of epochs, batch size, shuffling, and random state. The sigmoid calculation is implemented with numerically stable branches to avoid unnecessary overflow for large positive or negative scores. `predict_proba` returns both class probabilities, while `predict` applies a validated threshold.
 
 The implementation is for binary classification. It does not automatically choose a decision threshold or calibrate probabilities. Performance depends on feature scaling, learning rate, batch size, and the number of epochs.
 
@@ -374,8 +374,6 @@ For classification, each tree predicts a class. The forest prediction is the maj
 
 where \(B\) is the number of trees.
 
-A class-probability estimate can be formed by averaging the per-tree class probabilities or votes, depending on the implementation's prediction interface.
-
 ### Out-of-bag evaluation
 
 An observation can be evaluated using only trees whose bootstrap samples did not contain that observation. Its OOB prediction aggregates those trees' predictions. OOB accuracy compares these predictions with the true labels over observations that received at least one OOB prediction.
@@ -384,7 +382,7 @@ OOB evaluation provides an internal estimate without reserving a separate valida
 
 ### Implementation notes
 
-The project combines bootstrap sampling, independently seeded trees, feature subsampling, majority voting, and OOB accuracy. Independent random states make the trees' random choices reproducible while avoiding identical random streams.
+The project combines bootstrap sampling, independently seeded trees, feature subsampling, majority voting, and OOB accuracy. It aggregates hard class predictions using majority voting and exposes a `predict` method; class-probability estimation is not implemented. Independent random states make the trees' random choices reproducible while avoiding identical random streams.
 
 A forest generally offers better stability than one unconstrained tree, at the cost of more computation and memory. Its performance depends on the number and depth of trees, feature sampling, and data characteristics.
 
@@ -450,7 +448,7 @@ Multiple initializations run the algorithm from different starting points; the s
 
 ### Implementation notes
 
-The implementation supports random and K-Means++ initialization, multiple initializations, and inertia as the within-cluster sum of squared distances. Random states make initialization reproducible.
+The implementation supports random and K-Means++ initialization, multiple initializations, and inertia as the within-cluster sum of squared distances. Random initialization selects initial centroids from the training samples without replacement. If a cluster becomes empty, its centroid is moved to the sample with the greatest distance from its assigned centroid. Random states make initialization reproducible.
 
 K-Means assumes that a mean is a meaningful cluster representative and uses Euclidean geometry. It can perform poorly on clusters with strongly different sizes, densities, or non-spherical shapes. Feature scaling can materially change the result.
 
@@ -462,7 +460,7 @@ K-Means assumes that a mean is a meaningful cluster representative and uses Eucl
 
 PCA is a linear dimensionality-reduction method. It finds orthogonal directions, called principal components, that capture as much variance in the data as possible.
 
-Given a centered data matrix \(X_c\), the sample-independent covariance convention used here is
+Given a centered data matrix \(X_c\), the population covariance convention used here is
 
 \[
 \Sigma = \frac{1}{n}X_c^\top X_c.
@@ -510,7 +508,7 @@ It describes the fraction of total variance retained by the selected components.
 
 ### Choosing the number of components
 
-The number of retained components can be specified directly as an integer \(k\), or selected by a target explained-variance threshold \(\alpha\in(0,1]\). For the latter, choose the smallest \(k\) for which
+The number of retained components can be specified directly as an integer \(k\), or selected by a target explained-variance threshold \(\alpha\in(0,1]\). An integer component count is capped at \(\min(n,d)\), where \(n\) is the number of samples and \(d\) is the number of features. For the latter, choose the smallest \(k\) for which
 
 \[
 R_k\ge\alpha.
