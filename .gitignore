@@ -5,11 +5,16 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+*.log
 
 # Environments
 .venv/
 venv/
 env/
+.env
+!.env.example
 
 # Jupyter
 .ipynb_checkpoints/
