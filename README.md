@@ -1,5 +1,7 @@
 # ML-алгоритмы с нуля
 
+[![Tests](https://github.com/shevablash/ml-algorithms-from-scratch/actions/workflows/tests.yml/badge.svg)](https://github.com/shevablash/ml-algorithms-from-scratch/actions/workflows/tests.yml)
+
 Учебный проект по реализации базовых алгоритмов машинного обучения на Python и NumPy.
 
 Цель проекта — разобраться в математических основах и внутренней механике распространённых ML-алгоритмов: самостоятельно реализовать их ключевую логику, описать основные идеи и проверить поведение с помощью тестов. Scikit-learn используется как эталон в отдельных экспериментах, но не как основа самих реализаций.
@@ -21,13 +23,16 @@
 
 ~~~text
 ml-algorithms-from-scratch/
-├── src/                       # Реализации алгоритмов
-├── tests/                     # Модульные тесты и проверки поведения
+├── .github/
+│   └── workflows/
+│       └── tests.yml           # Автоматический запуск тестов
+├── src/                        # Реализации алгоритмов
+├── tests/                      # Модульные тесты и проверки поведения
 ├── notebooks/
-│   ├── development_log.ipynb  # Журнал разработки и экспериментов
-│   └── visualizations.ipynb   # Визуализации и демонстрации алгоритмов
+│   ├── development_log.ipynb   # Журнал разработки и экспериментов
+│   └── visualizations.ipynb    # Визуализации и демонстрации алгоритмов
 ├── docs/
-│   └── algorithm_notes.md     # Математические заметки по алгоритмам
+│   └── algorithm_notes.md      # Математические заметки по алгоритмам
 ├── README.md
 ├── requirements.txt
 └── .gitignore
@@ -68,7 +73,7 @@ source .venv/bin/activate
 
 ~~~bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ~~~
 
 ### 4. Запуск тестов
@@ -78,15 +83,17 @@ pip install -r requirements.txt
 **Linux / macOS:**
 
 ~~~bash
-PYTHONPATH=src python -m pytest
+PYTHONPATH=src python -m pytest -q
 ~~~
 
 **Windows (PowerShell):**
 
 ~~~powershell
 $env:PYTHONPATH = "src"
-python -m pytest
+python -m pytest -q
 ~~~
+
+Тесты также автоматически запускаются через GitHub Actions при push в main, создании pull request в main и вручную через вкладку Actions. Проверка выполняется на Python 3.11, 3.12 и 3.13.
 
 ### 5. Запуск ноутбуков
 
